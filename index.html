@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PokéEntrenamiento PRO</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0d0d1a;
+      --card:#1e1e3a;
+      --text:#fff;
+      --yellow:#ffcb05;
+      --red:#cc0000;
+      --ok:#3cb870;
+      --fail:#cc2222;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body{
+      margin:0;
+      font-family:Nunito;
+      background:var(--bg);
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      min-height:100vh;
+    }
+
+    #app{
+      max-width:520px;
+      width:100%;
+      padding:10px;
+    }
+
+    .screen{
+      display:none;
+      animation: fadeIn 0.3s ease-in;
+    }
+    
+    .screen.active{
+      display:block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .header{
+      text-align:center;
+      font-family:"Press Start 2P";
+      color:var(--yellow);
+      font-size:12px;
+      padding:10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .card{
+      background:var(--card);
+      padding:20px;
+      border-radius:15px;
+      text-align:center;
+      margin-top:10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .word{
+      font-size:32px;
+      margin:15px 0;
+      font-family:"Press Start 2P";
+      min-height:50px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    button{
+      width:100%;
+      padding:14px;
+      margin:6px 0;
+      border:none;
+      border-radius:10px;
+      font-size:15px;
+      font-weight:bold;
+      cursor:pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .opt1{background:#ff6b35; color: white;}
+    .opt2{background:#3bc8d8; color: white;}
+    .opt3{background:#ffcb05; color:#000;}
+
+    .menu button{
+      background:#222244;
+      color:white;
+      font-size:14px;
+      padding:12px;
+    }
+
+    .stats{
+      display:flex;
+      justify-content:space-between;
+      font-size:13px;
+      margin-top:10px;
+      padding:10px;
+      background:var(--card);
+      border-radius:10px;
+    }
+
+    .bar{
+      height:10px;
+      background:#222;
+      border-radius:20px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+
+    .bar div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,#ffcb05,#ff6b35);
+      transition: width 0.3s ease;
+    }
+
+    .badge{
+      margin-top:10px;
+      font-weight:bold;
+      font-size:18px;
+      min-height:30px;
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size:14px;
+      color:var(--yellow);
+      font-weight:bold;
+    }
+
+    #next{
+      background:#3cb870;
+      color:white;
+      font-weight:bold;
+    }
+
+    #next:hover:not(:disabled) {
+      background:#2a9a57;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .final-score {
+      background:var(--card);
+      padding:20px;
+      border-radius:15px;
+      margin:20px 0;
+      font-size:18px;
+    }
+
+    .final-score > div {
+      margin:10px 0;
+    }
+
+    .medal {
+      font-size:48px;
+      margin:10px 0;
+    }
+
+    .record {
+      color: var(--yellow);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .controls button {
+      flex: 1;
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        font-size: 10px;
+      }
+      
+      .word {
+        font-size: 24px;
+      }
+
+      button {
+        font-size: 13px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 🎵 MÚSICA -->
+  <audio id="music" loop volume="0.5">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a9b7b1.mp3?filename=game-music-ambient-112191.mp3">
+  </audio>
+
+  <div id="app">
+
+    <div class="header">🎮 POKÉ-ENTRENAMIENTO PRO</div>
+
+    <!-- MENU -->
+    <div class="screen active" id="menu">
+      <div class="card">
+        <h3>Selecciona modo</h3>
+
+        <div class="menu">
+          <button onclick="gameManager.start('lengua')">📚 Lengua fácil</button>
+          <button onclick="gameManager.start('ciencias')">🦁 Ciencias animales</button>
+        </div>
+
+        <button onclick="gameManager.toggleMusic()">🔊 Activar / Pausar música</button>
+        
+        <div class="record" id="record"></div>
+      </div>
+    </div>
+
+    <!-- GAME -->
+    <div class="screen" id="game">
+
+      <div class="stats">
+        <div>Puntos: <span id="score">0</span></div>
+        <div>Vidas: <span id="lives">❤️❤️❤️</span></div>
+        <div>Pregunta: <span id="question"><span id="currentQuestion">1</span>/<span id="totalQuestions">0</span></span></div>
+      </div>
+
+      <div class="bar"><div id="bar"></div></div>
+
+      <div class="card">
+        <div>¿Cómo se clasifica?</div>
+        <div class="word" id="word">---</div>
+        <div class="hint" id="hint"></div>
+        <div class="badge" id="badge"></div>
+      </div>
+
+      <button class="opt1" id="btn1" onclick="gameManager.answer(1)">Opción 1</button>
+      <button class="opt2" id="btn2" onclick="gameManager.answer(2)">Opción 2</button>
+      <button class="opt3" id="btn3" onclick="gameManager.answer(3)">Opción 3</button>
+
+      <button id="next" onclick="gameManager.next()" style="display:none">SIGUIENTE ▶</button>
+    </div>
+
+    <!-- END -->
+    <div class="screen" id="end">
+      <div class="card">
+        <h2>🎮 Juego terminado</h2>
+        <div class="final-score">
+          <div class="medal" id="medal"></div>
+          <div id="message"></div>
+          <div>Puntos: <strong id="finalScore">0</strong></div>
+          <div id="recordMessage"></div>
+        </div>
+        
+        <div class="controls">
+          <button onclick="gameManager.showMenu()">Volver</button>
+          <button onclick="gameManager.playAgain()">Jugar de nuevo</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================
+    // DATABASE
+    // ============================================
+    const DATABASE = {
+      lengua: [
+        { w: "Sofá", t: 1, h: "Aguda", options: ["Aguda", "Grave", "Esdrújula"] },
+        { w: "Mesa", t: 2, h: "Grave", options: ["Aguda", "Grave", "Esdrújula"] },
+        { w: "Pájaro", t: 3, h: "Esdrújula", options: ["Aguda", "Grave", "Esdrújula"] },
+        { w: "Melón", t: 1, h: "Aguda", options: ["Aguda", "Grave", "Esdrújula"] },
+        { w: "Teléfono", t: 3, h: "Esdrújula", options: ["Aguda", "Grave", "Esdrújula"] },
+        { w: "Caballo", t: 2, h: "Grave", options: ["Aguda", "Grave", "Esdrújula"] }
+      ],
+      ciencias: [
+        { w: "Perro", t: 3, h: "Omnívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] },
+        { w: "Caballo", t: 2, h: "Herbívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] },
+        { w: "Tigre", t: 1, h: "Carnívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] },
+        { w: "Vaca", t: 2, h: "Herbívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] },
+        { w: "León", t: 1, h: "Carnívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] },
+        { w: "Oso", t: 3, h: "Omnívoro", options: ["Carnívoro", "Herbívoro", "Omnívoro"] }
+      ]
+    };
+
+    // ============================================
+    // GAME MANAGER (Patrón funcional)
+    // ============================================
+    const gameManager = (() => {
+      let state = {
+        currentMode: null,
+        database: [],
+        currentIndex: 0,
+        score: 0,
+        lives: 3,
+        isLocked: false,
+        musicPlaying: false,
+        highScores: JSON.parse(localStorage.getItem('pokeHighScores')) || {}
+      };
+
+      const music = document.getElementById("music");
+
+      // Mostrar pantalla
+      const showScreen = (screenId) => {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById(screenId).classList.add("active");
+      };
+
+      // Mezclar array
+      const shuffle = (arr) => {
+        return [...arr].sort(() => Math.random() - 0.5);
+      };
+
+      // Actualizar UI
+      const updateUI = () => {
+        document.getElementById("score").innerText = state.score;
+        document.getElementById("lives").innerText = "❤️".repeat(Math.max(0, state.lives));
+        document.getElementById("currentQuestion").innerText = state.currentIndex + 1;
+      };
+
+      // Actualizar barra de progreso
+      const updateProgressBar = () => {
+        const total = state.database.length || 1;
+        const percentage = Math.min(100, Math.floor((state.currentIndex / total) * 100));
+        document.getElementById("bar").style.width = percentage + "%";
+      };
+
+      // Obtener pregunta actual
+      const getCurrentQuestion = () => state.database[state.currentIndex];
+
+      // Cargar pregunta
+      const loadQuestion = () => {
+        state.isLocked = false;
+        const question = getCurrentQuestion();
+
+        document.getElementById("word").innerText = question.w;
+        document.getElementById("hint").innerText = "";
+        document.getElementById("badge").innerText = "";
+        document.getElementById("next").style.display = "none";
+
+        // Desbloquear botones
+        document.getElementById("btn1").disabled = false;
+        document.getElementById("btn2").disabled = false;
+        document.getElementById("btn3").disabled = false;
+
+        // Resetear colores
+        document.getElementById("btn1").style.opacity = "1";
+        document.getElementById("btn2").style.opacity = "1";
+        document.getElementById("btn3").style.opacity = "1";
+
+        updateUI();
+        updateProgressBar();
+      };
+
+      // Responder pregunta
+      const answer = (optionNumber) => {
+        if (state.isLocked) return;
+        state.isLocked = true;
+
+        const question = getCurrentQuestion();
+        const isCorrect = optionNumber === question.t;
+
+        // Bloquear botones
+        document.getElementById("btn1").disabled = true;
+        document.getElementById("btn2").disabled = true;
+        document.getElementById("btn3").disabled = true;
+
+        if (isCorrect) {
+          state.score += 10;
+          document.getElementById("badge").innerText = "✔ Correcto";
+          document.getElementById("badge").style.color = "var(--ok)";
+        } else {
+          state.lives--;
+          document.getElementById("badge").innerText = "❌ Incorrecto";
+          document.getElementById("badge").style.color = "var(--fail)";
+        }
+
+        document.getElementById("hint").innerText = `Respuesta: ${question.h}`;
+        document.getElementById("next").style.display = "block";
+        updateUI();
+
+        if (state.lives <= 0) {
+          setTimeout(() => end(), 1500);
+        }
+      };
+
+      // Siguiente pregunta
+      const next = () => {
+        state.currentIndex++;
+        if (state.currentIndex >= state.database.length) {
+          end();
+        } else {
+          loadQuestion();
+        }
+      };
+
+      // Finalizar juego
+      const end = () => {
+        const isNewRecord = !state.highScores[state.currentMode] || state.score > state.highScores[state.currentMode];
+        
+        if (isNewRecord) {
+          state.highScores[state.currentMode] = state.score;
+          localStorage.setItem('pokeHighScores', JSON.stringify(state.highScores));
+        }
+
+        let message = "";
+        let medal = "";
+
+        if (state.score >= 50) {
+          message = "🏆 ¡Maestro Pokémon!";
+          medal = "🏆";
+        } else if (state.score >= 30) {
+          message = "⭐ ¡Muy bien!";
+          medal = "⭐";
+        } else {
+          message = "👍 Sigue practicando";
+          medal = "👍";
+        }
+
+        document.getElementById("medal").innerText = medal;
+        document.getElementById("message").innerText = message;
+        document.getElementById("finalScore").innerText = state.score;
+        
+        let recordMsg = `Récord en ${state.currentMode}: ${state.highScores[state.currentMode] || 0}`;
+        if (isNewRecord) {
+          recordMsg += " ✨ ¡Nuevo récord!";
+        }
+        document.getElementById("recordMessage").innerText = recordMsg;
+
+        showScreen("end");
+      };
+
+      // API Pública
+      return {
+        start: (mode) => {
+          state.currentMode = mode;
+          state.database = shuffle(DATABASE[mode] || []);
+          state.currentIndex = 0;
+          state.score = 0;
+          state.lives = 3;
+
+          document.getElementById("totalQuestions").innerText = state.database.length;
+          
+          showScreen("game");
+          loadQuestion();
+          
+          if (!state.musicPlaying) {
+            music.play();
+            state.musicPlaying = true;
+          }
+        },
+
+        toggleMusic: () => {
+          if (music.paused) {
+            music.play();
+            state.musicPlaying = true;
+          } else {
+            music.pause();
+            state.musicPlaying = false;
+          }
+        },
+
+        answer,
+        next,
+
+        showMenu: () => {
+          const highScore = state.highScores[state.currentMode] || 0;
+          document.getElementById("record").innerText = `Récord: ${highScore} puntos`;
+          showScreen("menu");
+          music.pause();
+          state.musicPlaying = false;
+        },
+
+        playAgain: () => {
+          const lastMode = state.currentMode;
+          state.database = shuffle(DATABASE[lastMode] || []);
+          state.currentIndex = 0;
+          state.score = 0;
+          state.lives = 3;
+
+          showScreen("game");
+          loadQuestion();
+          
+          if (!state.musicPlaying) {
+            music.play();
+            state.musicPlaying = true;
+          }
+        }
+      };
+    })();
+
+    // Mostrar récord al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      const highScores = JSON.parse(localStorage.getItem('pokeHighScores')) || {};
+      let recordText = '';
+      
+      if (highScores.lengua || highScores.ciencias) {
+        recordText = '📊 Tus récords:<br>';
+        if (highScores.lengua) recordText += `📚 Lengua: ${highScores.lengua}<br>`;
+        if (highScores.ciencias) recordText += `🦁 Ciencias: ${highScores.ciencias}`;
+      }
+      
+      document.getElementById("record").innerHTML = recordText;
+    });
+  </script>
+
+</body>
+</html>
